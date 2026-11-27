@@ -1,8 +1,15 @@
 require("dotenv").config();
 const { Client } = require("pg");
 
-const RESOURCE_ID = "75e25417-36df-4822-8a18-578f0f7a584a";
-const MONTH = "2020-04";
+const resources = require("../config/resources.json");
+
+const MONTH = process.argv[2];
+const RESOURCE_ID = resources[MONTH];
+
+if (!RESOURCE_ID) {
+  console.log("Usage: node src/fetch_api.js YYYY-MM (example: 2020-05)");
+  process.exit(1);
+}
 const API_URL = "https://data.ibb.gov.tr/api/3/action/datastore_search";
 const PAGE_SIZE = 32000;
 const BATCH_SIZE = 1000;
