@@ -12,6 +12,8 @@ IBB CSV → raw → staging → mart (star schema) → Express API → Vue dashb
 - **staging:** Data types corrected and empty values converted to NULL. Quality checks run on this layer.
 - **mart:** A star schema with one fact table (`fact_hourly_ridership`) and three dimension tables (`dim_date`, `dim_line`, `dim_product`).
 
+Raw and staging are temporary. Each month is loaded, checked and added to the mart layer, then its raw and staging rows are deleted. Only the mart layer is kept, which keeps the database small (about 75 MB for 39 days).
+
 ## Tech Stack
 
 - Node.js: Reads CSV files and loads them into the database.
@@ -51,45 +53,43 @@ The database data is stored in the external `transit-pgdata` volume, so it is ke
 
 ## How to Run
 
-1. Start PostgreSQL in Docker:
-   ```bash
-   docker run -d --name transit-postgres -e POSTGRES_USER=<user> -e POSTGRES_PASSWORD=<password> -e POSTGRES_DB=transit -p 5433:5432 -v transit-pgdata:/var/lib/postgresql/data postgres:17
-   ```
-2. Create a `.env` file in the project root:
+1. Create a `.env` file in the project root:
    ```
    POSTGRES_USER=<user>
    POSTGRES_PASSWORD=<password>
    POSTGRES_DB=transit
    POSTGRES_PORT=5433
    ```
-3. Install dependencies:
+2. Install dependencies:
    ```bash
    npm install
    ```
-4. Download the hourly transport CSV from the IBB Open Data Portal into the `data/` folder. The file path is set in `src/load_raw.js`.
-5. Create the raw table and load the CSV:
+3. Create the database volume and start the database:
+   ```bash
+   docker volume create transit-pgdata
+   docker compose up -d db
+   ```
+4. Create the tables (only once):
    ```bash
    docker exec -i transit-postgres psql -U <user> -d transit < sql/01_create_raw_table.sql
-   node src/load_raw.js
-   ```
-6. Build the staging and mart layers:
-   ```bash
    docker exec -i transit-postgres psql -U <user> -d transit < sql/03_create_staging_table.sql
-   docker exec -i transit-postgres psql -U <user> -d transit < sql/04_load_staging.sql
    docker exec -i transit-postgres psql -U <user> -d transit < sql/06_create_mart_tables.sql
-   docker exec -i transit-postgres psql -U <user> -d transit < sql/07_load_mart.sql
+   docker exec -i transit-postgres psql -U <user> -d transit < sql/09_add_unique_keys.sql
+   docker exec -i transit-postgres psql -U <user> -d transit < sql/11_create_load_log.sql
    ```
-7. Start the API (runs on http://localhost:3000):
+5. Load a month (example: April 2020):
    ```bash
-   node src/server.js
+   ./load_month.sh 2020-04
    ```
-8. In a new terminal, start the dashboard (runs on http://localhost:5173):
+   This fetches the month from the IBB Data API, loads it into raw and staging, adds it to the mart layer, checks that the totals match, writes the result to `load_log`, and deletes the month's raw and staging rows. If the totals do not match, nothing is changed and the failure is logged.
+6. Start the API and the dashboard:
    ```bash
-   cd dashboard
-   npm install
-   npm run dev
+   docker compose up -d
    ```
+   - Dashboard: http://localhost:8080
+   - API: http://localhost:3000
 
+The list of monthly resource IDs is stored in `config/resources.json`. To refresh it from the IBB portal, run `node src/build_resources.js`.
 ## API Endpoints
 
 | Endpoint | Description |
@@ -109,4 +109,4 @@ The database data is stored in the external `transit-pgdata` volume, so it is ke
 
 ## Status
 
-The core pipeline (raw → staging → mart → API → dashboard) is working with June 2024 data and runs with Docker Compose. Next step: automating monthly loads.
+The pipeline (API → raw → staging → mart → API → dashboard) runs with Docker Compose. Months are loaded one at a time with `./load_month.sh`. Loaded so far: April 2020, May 2020 and June 1–9, 2024.

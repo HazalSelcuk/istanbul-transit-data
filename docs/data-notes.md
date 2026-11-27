@@ -92,3 +92,14 @@ Loaded with `src/fetch_api.js` on 2026-11-27:
 - Weekday passages in April 2020 were about 1 million per day, compared to about 8 million in June 2024 (COVID-19 period).
 - Passages are close to zero on 11–12, 18–19 and 23–26 April 2020. This pattern matches weekend and holiday restrictions, so it looks real, not missing data.
 - The daily chart shows dates as labels, so the gap between April 2020 and June 2024 is not visible. A month selector is needed as more months are added.
+
+## Monthly Loading and Disk Usage
+
+Changed on 2026-11-27:
+- Keeping raw and staging for all 60 months would need an estimated 150–200 GB (two copies of ~800 million rows). The laptop disk is 228 GB, so this does not fit.
+- New approach: raw and staging are temporary. `load_month.sh` loads one month, adds it to the mart layer, checks totals, then deletes the month's raw and staging rows.
+- `sql/10_load_month.sql` only changes the given month. Dimension tables get new values with `ON CONFLICT DO NOTHING`, using the unique keys added in `sql/09_add_unique_keys.sql`. The whole load runs in one transaction: if staging and fact totals do not match, it is rolled back.
+- Every load is written to `load_log` (month, row count, total passages, status, time in UTC).
+- After cleanup and `VACUUM FULL`, the database went from 2,159 MB to 75 MB for 39 days. At this rate, 60 months should take about 3–5 GB.
+- Removed `04_load_staging.sql`, `07_load_mart.sql` and `08_check_mart.sql`. They rebuilt everything from staging, and would empty the mart layer now that staging is cleared after each month.
+- Disk note: Xcode simulator files took ~16 GB under `/Library/Developer/CoreSimulator`. Removed the old iOS 18.5 runtime with `xcrun simctl runtime delete`.
