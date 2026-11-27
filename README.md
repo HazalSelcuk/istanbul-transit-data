@@ -94,8 +94,9 @@ The list of monthly resource IDs is stored in `config/resources.json`. To refres
 
 | Endpoint | Description |
 |---|---|
-| `GET /api/daily` | Total passages per day |
-| `GET /api/hourly?date=2024-06-03&line=MARMARAY` | Passages per hour for a given date and line |
+| `GET /api/months` | Months loaded into the mart layer |
+| `GET /api/daily?month=2020-05` | Total passages per day (month is optional) |
+| `GET /api/hourly?date=2020-05-04&line=MARMARAY` | Passages per hour for a given date and line |
 | `GET /api/lines` | Top 20 lines by total passages |
 
 ## Data Source
