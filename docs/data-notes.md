@@ -80,3 +80,15 @@ Tried to download the full April 2020 file (338 MB) on 2026-11-20:
 - Plan: fetch each month from the API in pages using `limit` and `offset`.
 
 Also on 2026-11-20 the Mac's disk was full (383 MB free), which stopped Docker Desktop. Freed ~23 GB. Full data for 2020–2024 will need disk planning (for example, deleting CSV files after loading).
+
+## April 2020 (loaded from API)
+
+Loaded with `src/fetch_api.js` on 2026-11-27:
+- The API returns at most 32,000 rows per request, even when a larger `limit` is asked. The month was fetched in 114 pages, sorted by `_id`.
+- 3,641,307 rows loaded, which matches the API `total` exactly.
+- Running the script twice does not duplicate rows, because it deletes that month's rows before loading.
+- After adding April 2020: staging has 8,596,668 rows (4,955,361 + 3,641,307), and staging and fact totals match (83,256,473 passages).
+- New values in 2020: one more product kind (10 in total) and 138 more lines (1,012 in total).
+- Weekday passages in April 2020 were about 1 million per day, compared to about 8 million in June 2024 (COVID-19 period).
+- Passages are close to zero on 11–12, 18–19 and 23–26 April 2020. This pattern matches weekend and holiday restrictions, so it looks real, not missing data.
+- The daily chart shows dates as labels, so the gap between April 2020 and June 2024 is not visible. A month selector is needed as more months are added.

@@ -59,7 +59,7 @@ watch([selectedDate, selectedLine], loadHourly);
   <main>
     <h1>Istanbul Transit Dashboard</h1>
 
-    <h2>Daily passages (June 1-9, 2024)</h2>
+        <h2>Daily passages</h2>
     <div class="chart">
       <Bar :data="dailyChartData" />
     </div>
