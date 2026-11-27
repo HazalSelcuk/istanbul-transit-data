@@ -103,3 +103,10 @@ Changed on 2026-11-27:
 - After cleanup and `VACUUM FULL`, the database went from 2,159 MB to 75 MB for 39 days. At this rate, 60 months should take about 3–5 GB.
 - Removed `04_load_staging.sql`, `07_load_mart.sql` and `08_check_mart.sql`. They rebuilt everything from staging, and would empty the mart layer now that staging is cleared after each month.
 - Disk note: Xcode simulator files took ~16 GB under `/Library/Developer/CoreSimulator`. Removed the old iOS 18.5 runtime with `xcrun simctl runtime delete`.
+
+## May–June 2020
+
+- May 2020: 4,003,328 rows. Weekday passages slowly rose from about 1.2 million to about 2 million per day. Weekends stayed close to zero, and 23–26 May (Ramadan Feast) was also very low. Both match the COVID-19 restrictions of that time (to be checked against news sources).
+- June 2020: 7,879,405 rows, about twice as many as April. Normalization steps started on 1 June 2020.
+- `load_range.sh` loads a range of months and skips months that already have a SUCCESS row in `load_log`, so it can be stopped and restarted.
+- Note: 2024-06 in `load_log` came from the partial CSV (June 1–9 only). To load the full month, run `./load_month.sh 2024-06` directly.

@@ -20,14 +20,28 @@ app.get("/", (req, res) => {
 });
 
 app.get("/api/daily", async (req, res) => {
-  const result = await pool.query(`
+  const month = req.query.month || null;
+  const result = await pool.query(
+    `
     SELECT d.full_date::TEXT AS full_date, d.day_name, SUM(f.number_of_passage)::INTEGER AS total_passages
     FROM fact_hourly_ridership f
     JOIN dim_date d ON d.date_id = f.date_id
+    WHERE ($1::TEXT IS NULL OR TO_CHAR(d.full_date, 'YYYY-MM') = $1)
     GROUP BY d.full_date, d.day_name
     ORDER BY d.full_date;
-  `);
+    `,
+    [month]
+  );
   res.json(result.rows);
+});
+
+app.get("/api/months", async (req, res) => {
+  const result = await pool.query(`
+    SELECT DISTINCT TO_CHAR(full_date, 'YYYY-MM') AS month
+    FROM dim_date
+    ORDER BY month;
+  `);
+  res.json(result.rows.map((row) => row.month));
 });
 
 app.get("/api/hourly", async (req, res) => {

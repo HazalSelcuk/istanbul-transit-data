@@ -7,11 +7,13 @@ ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip);
 
 const API_URL = "http://localhost:3000";
 
+const months = ref([]);
 const dailyData = ref([]);
 const lines = ref([]);
 const hourlyData = ref([]);
 
-const selectedDate = ref("2024-06-03");
+const selectedMonth = ref("");
+const selectedDate = ref("");
 const selectedLine = ref("MARMARAY");
 
 const dailyChartData = computed(() => ({
@@ -36,22 +38,33 @@ const hourlyChartData = computed(() => ({
   ],
 }));
 
+async function loadDaily() {
+  const params = new URLSearchParams({ month: selectedMonth.value });
+  const response = await fetch(API_URL + "/api/daily?" + params);
+  dailyData.value = await response.json();
+  if (dailyData.value.length > 0) {
+    selectedDate.value = dailyData.value[0].full_date;
+  }
+}
+
 async function loadHourly() {
+  if (!selectedDate.value) return;
   const params = new URLSearchParams({ date: selectedDate.value, line: selectedLine.value });
   const response = await fetch(API_URL + "/api/hourly?" + params);
   hourlyData.value = await response.json();
 }
 
 onMounted(async () => {
-  const dailyResponse = await fetch(API_URL + "/api/daily");
-  dailyData.value = await dailyResponse.json();
+  const monthsResponse = await fetch(API_URL + "/api/months");
+  months.value = await monthsResponse.json();
 
   const linesResponse = await fetch(API_URL + "/api/lines");
   lines.value = await linesResponse.json();
 
-  await loadHourly();
+  selectedMonth.value = months.value[months.value.length - 1];
 });
 
+watch(selectedMonth, loadDaily);
 watch([selectedDate, selectedLine], loadHourly);
 </script>
 
@@ -59,7 +72,17 @@ watch([selectedDate, selectedLine], loadHourly);
   <main>
     <h1>Istanbul Transit Dashboard</h1>
 
-        <h2>Daily passages</h2>
+    <h2>Daily passages</h2>
+    <div class="filters">
+      <label>
+        Month
+        <select v-model="selectedMonth">
+          <option v-for="month in months" :key="month" :value="month">
+            {{ month }}
+          </option>
+        </select>
+      </label>
+    </div>
     <div class="chart">
       <Bar :data="dailyChartData" />
     </div>
