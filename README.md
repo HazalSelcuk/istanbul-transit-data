@@ -100,6 +100,14 @@ The list of monthly resource IDs is stored in `config/resources.json`. To refres
 | `GET /api/lines` | Top 20 lines by total passages |
 | `GET /api/monthly` | Average daily passages for each month |
 
+## Findings
+
+- **COVID-19 impact:** Average daily passages dropped from about 6.6 million in February 2020 to about 0.73 million in April 2020, a fall of about 89%.
+- **Weekend lockdowns:** In April and May 2020, passages on weekends and public holidays were close to zero, matching the curfews of that period.
+- **Slow recovery:** Ridership rose to about 3.7 million per day by August 2020, dipped again in winter 2020–21 and May 2021, and reached about 4.1 million in June 2021.
+- **Back to normal:** August 2023 (6.1 million) and June 2024 (6.8 million) are back at or above the pre-pandemic level.
+- **Data quality:** For most months after mid-2021, the IBB Data API has only a 99-row sample. The pipeline now detects such months and keeps them out of the mart layer (see `docs/data-notes.md`).
+
 ## Data Source
 
 - Provider: Istanbul Metropolitan Municipality (IBB) Open Data Portal
