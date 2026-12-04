@@ -110,3 +110,7 @@ Changed on 2026-11-27:
 - June 2020: 7,879,405 rows, about twice as many as April. Normalization steps started on 1 June 2020.
 - `load_range.sh` loads a range of months and skips months that already have a SUCCESS row in `load_log`, so it can be stopped and restarted.
 - Note: 2024-06 in `load_log` came from the partial CSV (June 1–9 only). To load the full month, run `./load_month.sh 2024-06` directly.
+
+## Known Issue: January 2020
+
+The IBB Data API has only 99 rows for January 2020 (`total: 99`), while a normal month has millions. It looks like only a sample was loaded into the API. The load was marked SUCCESS because staging and fact totals matched. A row count check is needed to catch this kind of problem.

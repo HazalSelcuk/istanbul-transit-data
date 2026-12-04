@@ -82,7 +82,7 @@ SELECT
 
 \echo 'Rows:' :row_count ' Staging total:' :staging_total ' Fact total:' :fact_total
 
-SELECT (:row_count > 0 AND :staging_total = :fact_total) AS ok
+SELECT (:row_count >= 1000000 AND :staging_total = :fact_total) AS ok
 \gset
 
 -- 5. If the check passed: clean up raw and staging, log success, save.
@@ -105,5 +105,5 @@ SELECT (:row_count > 0 AND :staging_total = :fact_total) AS ok
     INSERT INTO load_log (month, row_count, total_passages, status)
     VALUES (:'month', :row_count, :staging_total, 'FAILED');
 
-    \echo 'FAILED: totals do not match or no rows found. Nothing was changed.'
+    \echo 'FAILED: totals do not match or fewer than 1,000,000 rows. Nothing was changed.'
 \endif
