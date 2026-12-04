@@ -111,6 +111,16 @@ Changed on 2026-11-27:
 - `load_range.sh` loads a range of months and skips months that already have a SUCCESS row in `load_log`, so it can be stopped and restarted.
 - Note: 2024-06 in `load_log` came from the partial CSV (June 1–9 only). To load the full month, run `./load_month.sh 2024-06` directly.
 
-## Known Issue: January 2020
 
-The IBB Data API has only 99 rows for January 2020 (`total: 99`), while a normal month has millions. It looks like only a sample was loaded into the API. The load was marked SUCCESS because staging and fact totals matched. A row count check is needed to catch this kind of problem.
+## Known Issue: Incomplete API Data and Final Scope
+
+Found on 2026-12-03/04, after loading all 60 months with `load_range.sh`:
+- The IBB Data API has three kinds of months: full months, 99-row samples (only the first rows of the first day), and partial months (only some days have real data).
+- Full months: February 2020 – August 2020, December 2020 – June 2021, and August 2023.
+- 99-row samples: 35 months (January 2020 and most months from July 2021 to July 2024).
+- Partial months: 2024-08 (6 of 31 days) and 2024-09 (8 of 30 days).
+- No rows: 2023-05, 2024-10, 2024-11, 2024-12.
+- Failed while fetching (API connection errors): 2020-09, 2020-10, 2020-11. These are being loaded again.
+- The first check only compared staging and fact totals, so samples and partial months were marked SUCCESS. Two checks were added to `sql/10_load_month.sql`: a month needs at least 1,000,000 rows and at least 15 busy days (days with more than 100,000 passages). Samples and partial months were removed from the mart layer with `sql/12_remove_sample_months.sql` and `sql/13_remove_partial_months.sql`, and marked INVALID in `load_log`.
+- The full CSV files cannot be used instead: they are large (January 2022 is 1.2 GB), the server stops downloads after about 2 minutes, and it supports neither compression nor resume.
+- Final scope: February 2020 – June 2021 (the COVID-19 period), plus August 2023 and June 1–9, 2024 for comparison.

@@ -110,4 +110,4 @@ The list of monthly resource IDs is stored in `config/resources.json`. To refres
 
 ## Status
 
-The pipeline (API → raw → staging → mart → API → dashboard) runs with Docker Compose. Months are loaded one at a time with `./load_month.sh`. Loaded so far: April 2020, May 2020 and June 1–9, 2024.
+The pipeline (API → raw → staging → mart → API → dashboard) runs with Docker Compose. Data coverage is February 2020 – June 2021 (the COVID-19 period), plus August 2023 and June 1–9, 2024 for comparison. Other months are missing or incomplete in the IBB Data API (see `docs/data-notes.md`).

@@ -77,12 +77,18 @@ SELECT
      WHERE TO_CHAR(transition_date, 'YYYY-MM') = :'month') AS staging_total,
     (SELECT COALESCE(SUM(f.number_of_passage), 0) FROM fact_hourly_ridership f
      JOIN dim_date d ON d.date_id = f.date_id
-     WHERE TO_CHAR(d.full_date, 'YYYY-MM') = :'month') AS fact_total
+     WHERE TO_CHAR(d.full_date, 'YYYY-MM') = :'month') AS fact_total,
+    (SELECT COUNT(*) FROM (
+        SELECT transition_date FROM staging_hourly_transport
+        WHERE TO_CHAR(transition_date, 'YYYY-MM') = :'month'
+        GROUP BY transition_date
+        HAVING SUM(number_of_passage) > 100000
+     ) busy) AS busy_days
 \gset
 
-\echo 'Rows:' :row_count ' Staging total:' :staging_total ' Fact total:' :fact_total
+\echo 'Rows:' :row_count ' Busy days:' :busy_days ' Staging total:' :staging_total ' Fact total:' :fact_total
 
-SELECT (:row_count >= 1000000 AND :staging_total = :fact_total) AS ok
+SELECT (:row_count >= 1000000 AND :busy_days >= 15 AND :staging_total = :fact_total) AS ok
 \gset
 
 -- 5. If the check passed: clean up raw and staging, log success, save.
@@ -105,5 +111,5 @@ SELECT (:row_count >= 1000000 AND :staging_total = :fact_total) AS ok
     INSERT INTO load_log (month, row_count, total_passages, status)
     VALUES (:'month', :row_count, :staging_total, 'FAILED');
 
-    \echo 'FAILED: totals do not match or fewer than 1,000,000 rows. Nothing was changed.'
+      \echo 'FAILED: totals do not match, fewer than 1,000,000 rows, or fewer than 15 busy days. Nothing was changed.'
 \endif
