@@ -43,6 +43,20 @@ app.get("/api/months", async (req, res) => {
   `);
   res.json(result.rows.map((row) => row.month));
 });
+app.get("/api/monthly", async (req, res) => {
+  const result = await pool.query(`
+    SELECT month, ROUND(AVG(daily))::INTEGER AS avg_daily_passages
+    FROM (
+      SELECT TO_CHAR(d.full_date, 'YYYY-MM') AS month, d.full_date, SUM(f.number_of_passage) AS daily
+      FROM fact_hourly_ridership f
+      JOIN dim_date d ON d.date_id = f.date_id
+      GROUP BY d.full_date
+    ) t
+    GROUP BY month
+    ORDER BY month;
+  `);
+  res.json(result.rows);
+});
 
 app.get("/api/hourly", async (req, res) => {
   const date = req.query.date;

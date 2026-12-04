@@ -11,6 +11,7 @@ const months = ref([]);
 const dailyData = ref([]);
 const lines = ref([]);
 const hourlyData = ref([]);
+const monthlyData = ref([]);
 
 const selectedMonth = ref("");
 const selectedDate = ref("");
@@ -38,6 +39,18 @@ const hourlyChartData = computed(() => ({
   ],
 }));
 
+
+const monthlyChartData = computed(() => ({
+  labels: monthlyData.value.map((row) => row.month),
+  datasets: [
+    {
+      label: "Average daily passages",
+      data: monthlyData.value.map((row) => row.avg_daily_passages),
+      backgroundColor: "#10b981",
+    },
+  ],
+}));
+
 async function loadDaily() {
   const params = new URLSearchParams({ month: selectedMonth.value });
   const response = await fetch(API_URL + "/api/daily?" + params);
@@ -55,6 +68,8 @@ async function loadHourly() {
 }
 
 onMounted(async () => {
+    const monthlyResponse = await fetch(API_URL + "/api/monthly");
+  monthlyData.value = await monthlyResponse.json();
   const monthsResponse = await fetch(API_URL + "/api/months");
   months.value = await monthsResponse.json();
 
@@ -71,6 +86,12 @@ watch([selectedDate, selectedLine], loadHourly);
 <template>
   <main>
     <h1>Istanbul Transit Dashboard</h1>
+
+
+    <h2>Average daily passages by month</h2>
+    <div class="chart">
+      <Bar :data="monthlyChartData" />
+    </div>
 
     <h2>Daily passages</h2>
     <div class="filters">

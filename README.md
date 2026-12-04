@@ -98,6 +98,7 @@ The list of monthly resource IDs is stored in `config/resources.json`. To refres
 | `GET /api/daily?month=2020-05` | Total passages per day (month is optional) |
 | `GET /api/hourly?date=2020-05-04&line=MARMARAY` | Passages per hour for a given date and line |
 | `GET /api/lines` | Top 20 lines by total passages |
+| `GET /api/monthly` | Average daily passages for each month |
 
 ## Data Source
 
